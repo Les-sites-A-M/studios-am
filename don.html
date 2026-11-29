@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Faire un don aux studios A&amp;M en Crédits Domestiques.">
+    <title>Faire un don - Les studios a&amp;m</title>
+    <link rel="icon" type="image/png" href="icon-192-lumiere.png">
+    <link rel="shortcut icon" type="image/png" href="icon-192-lumiere.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#F6F1E5">
+    <link rel="apple-touch-icon" href="icon-192-lumiere.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="brand.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { text-align: center; }
+
+        .page-logo { margin: 0 auto 1rem; }
+
+        .don-box {
+            max-width: 380px;
+            margin: 1rem auto;
+            text-align: left;
+        }
+
+        .don-box h1 {
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .don-intro {
+            font-size: .88rem;
+            color: var(--ink-muted);
+            text-align: center;
+            margin: 0 0 1.25rem;
+        }
+
+        .don-account {
+            font-family: var(--font-mono);
+            font-size: .85rem;
+            background: var(--surface-alt);
+            border-radius: var(--radius-sm);
+            padding: .6rem .75rem;
+            margin: 0 0 1rem;
+            text-align: center;
+        }
+
+        .don-amounts {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 1rem;
+        }
+
+        .don-amounts button {
+            flex: 1;
+            padding: .6rem .4rem;
+        }
+
+        .don-amounts button.selected {
+            background: var(--ink);
+            color: var(--bg);
+            border-color: var(--ink);
+        }
+
+        #message {
+            font-size: 0.9rem;
+            min-height: 1.2rem;
+            text-align: center;
+        }
+
+        .don-change-code {
+            font-size: .82rem;
+            text-align: center;
+            margin-top: .75rem;
+        }
+
+        #donSuccess {
+            text-align: center;
+        }
+
+        #donSuccess .amount-big {
+            font-family: var(--font-mono);
+            font-size: 1.6rem;
+            margin: .5rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <img class="page-logo" src="icon-512-lumiere.png" alt="Logo des studios a&amp;m">
+
+    <h2>Faire un don</h2>
+    <p class="don-intro">
+        Les dons se font en Crédits Domestiques, la monnaie fictive de la
+        banque familiale de Maël — établissement fictif, aucune valeur
+        légale, aucun vrai euro ne change de main. Entre ton numéro express
+        pour soutenir les studios.
+    </p>
+
+    <div class="don-box card">
+
+        <form id="codeForm">
+            <label for="expressCode">Numéro express</label>
+            <input id="expressCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" required>
+            <button type="submit" id="codeSubmitBtn" class="btn-primary">Continuer</button>
+        </form>
+
+        <div id="donStep2" style="display:none;">
+            <div class="don-account" id="donAccountInfo"></div>
+
+            <label>Montant</label>
+            <div class="don-amounts" id="donAmounts">
+                <button type="button" data-amount="500">5&nbsp;€</button>
+                <button type="button" data-amount="1000">10&nbsp;€</button>
+                <button type="button" data-amount="2000">20&nbsp;€</button>
+            </div>
+            <label for="customAmount">Ou montant libre</label>
+            <input id="customAmount" inputmode="decimal" placeholder="0,00">
+
+            <button type="button" id="donSubmitBtn" class="btn-primary">Faire le don</button>
+
+            <p class="don-change-code"><a href="#" id="donChangeCode">Changer de numéro express</a></p>
+        </div>
+
+        <div id="donSuccess" style="display:none;">
+            <p>Merci ! Ton don a été reçu par les studios A&amp;M.</p>
+            <p class="amount-big" id="donSuccessAmount"></p>
+            <p class="don-intro" id="donTotalRaised"></p>
+        </div>
+
+        <p id="message" aria-live="polite"></p>
+    </div>
+
+    <a class="btn back" href="accueil.html">Retour à l'accueil</a>
+
+    <div id="a11y-widget">
+        <button id="a11yToggle" aria-label="Options d'accessibilité" title="Options d'accessibilité">♿</button>
+        <div id="a11yPanel" aria-hidden="true">
+            <button id="fontIncrease" aria-label="Agrandir le texte">A+</button>
+            <button id="fontDecrease" aria-label="Réduire le texte">A-</button>
+            <button id="contrastToggle" aria-label="Activer le contraste élevé">Contraste élevé</button>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://hcvwbvqkbgtmmjkjfhza.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjdndidnFrYmd0bW1qa2pmaHphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1OTE2OTQsImV4cCI6MjA5OTE2NzY5NH0.0xEC7Ws9edaUkTDxfC_wvvGBjCbl9Y26VP15vtFsXAQ";
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        (function () {
+            try {
+                let anonId = localStorage.getItem("am-visitor-id");
+                if (!anonId) {
+                    anonId = crypto.randomUUID();
+                    localStorage.setItem("am-visitor-id", anonId);
+                }
+                sb.auth.getSession().then(({ data: { session } }) => {
+                    sb.from("site_visits").insert({
+                        user_id: session ? session.user.id : null,
+                        anon_id: anonId,
+                        page: location.pathname.replace(/^\//, "") || "index.html"
+                    }).then(() => {});
+                });
+            } catch (e) {}
+        })();
+    </script>
+
+    <script src="don.js"></script>
+
+    <script>
+        (function () {
+            const toggle = document.getElementById('a11yToggle');
+            const panel = document.getElementById('a11yPanel');
+            const fontIncrease = document.getElementById('fontIncrease');
+            const fontDecrease = document.getElementById('fontDecrease');
+            const contrastToggle = document.getElementById('contrastToggle');
+
+            let fontSize = parseInt(localStorage.getItem('a11y-fontSize')) || 100;
+            let highContrast = localStorage.getItem('a11y-contrast') === 'true';
+
+            function applySettings() {
+                document.documentElement.style.fontSize = fontSize + '%';
+                document.body.classList.toggle('high-contrast', highContrast);
+            }
+            applySettings();
+
+            toggle.addEventListener('click', () => {
+                const isActive = panel.classList.toggle('active');
+                panel.setAttribute('aria-hidden', String(!isActive));
+            });
+
+            fontIncrease.addEventListener('click', () => {
+                fontSize = Math.min(fontSize + 10, 150);
+                localStorage.setItem('a11y-fontSize', fontSize);
+                applySettings();
+            });
+
+            fontDecrease.addEventListener('click', () => {
+                fontSize = Math.max(fontSize - 10, 80);
+                localStorage.setItem('a11y-fontSize', fontSize);
+                applySettings();
+            });
+
+            contrastToggle.addEventListener('click', () => {
+                highContrast = !highContrast;
+                localStorage.setItem('a11y-contrast', highContrast);
+                applySettings();
+            });
+        })();
+    </script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js").catch(() => {});
+        }
+    </script>
+
+    <script src="telephone.js"></script>
+
+    <!-- Tawk.to -->
+    <script type="text/javascript">
+    var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+    Tawk_API.onLoad = function () { Tawk_API.minimize(); };
+    (async function(){
+        try {
+            if (typeof sb !== "undefined") {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session && session.user) {
+                    const meta = session.user.user_metadata || {};
+                    Tawk_API.visitor = {
+                        name: (meta.prenom && meta.nom) ? `${meta.prenom} ${meta.nom}` : session.user.email,
+                        email: session.user.email
+                    };
+                }
+            }
+        } catch (e) {}
+    })();
+    (function(){
+    var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+    s1.async=true;
+    s1.src='https://embed.tawk.to/6adca14d64a87f34797a15fb/1k5mtc5ur';
+    s1.charset='UTF-8';
+    s1.setAttribute('crossorigin','*');
+    s0.parentNode.insertBefore(s1,s0);
+    })();
+    </script>
+</body>
+</html>
