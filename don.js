@@ -1,5 +1,5 @@
-/* Widget de don — Crédits Domestiques vers le compte entreprise "Studios A&M"
-   dans la banque familiale fictive de Maël (projet Supabase séparé). */
+/* Widget de don — euros fictifs vers le compte entreprise "Studios A&M"
+   dans Crédit Domestique, la banque familiale fictive de Maël (projet Supabase séparé). */
 (function () {
     const CREDIT_SUPABASE_URL = "https://zalvstnzvxdcibnbdbwm.supabase.co";
     const CREDIT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DR7KL1dgiv-y1wTXnA1X8Q_aeLSQ50H";
@@ -168,7 +168,7 @@
             step2.style.display = "none";
             successBox.style.display = "block";
             successAmountEl.textContent = formatMoneyFR(amount);
-            totalRaisedEl.textContent = `Les studios A&M ont maintenant ${formatMoneyFR(studiosBalanceAfter)} en Crédits Domestiques.`;
+            totalRaisedEl.textContent = `Les studios A&M ont maintenant ${formatMoneyFR(studiosBalanceAfter)} (fictifs) sur Crédit Domestique.`;
         } catch (e) {
             setMessage("Le don n'a pas pu être enregistré, réessaie.");
             donSubmitBtn.disabled = false;
