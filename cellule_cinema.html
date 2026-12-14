@@ -55,6 +55,8 @@
             --line: #2E2B27;
             --ink: #D9D2C3;
             --ink-muted: #8C8478;
+            --metal: #B5AFA2;
+            --metal-strong: #8C8478;
             --gold: #A88446;
             --shadow-md: 0 2px 4px rgba(0,0,0,.5), 0 16px 32px rgba(0,0,0,.55);
         }
@@ -94,7 +96,7 @@
     <img class="page-logo" id="pageLogo" src="icon-512.png" alt="Logo des studios a&amp;m">
 
     <p class="eyebrow">Cellule Cinéma</p>
-    <h1 id="filmTitle">Chargement...</h1>
+    <h1 id="filmTitle">Chargement…</h1>
 
     <div class="player-wrap" id="playerWrap"></div>
 
@@ -174,7 +176,7 @@
             }
 
             const posterAttr = film.image_url ? ` poster="${escapeHtml(film.image_url)}"` : "";
-            playerWrap.innerHTML = `<video controls${posterAttr}><source src="${escapeHtml(film.trailer_url)}">Ton navigateur ne supporte pas la lecture vidéo.</video>`;
+            playerWrap.innerHTML = `<video controls${posterAttr}><source src="${escapeHtml(film.trailer_url)}">Votre navigateur ne lit pas cette vidéo.</video>`;
         }
 
         loadTrailer();
