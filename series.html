@@ -87,6 +87,8 @@
             --line: #2E2B27;
             --ink: #D9D2C3;
             --ink-muted: #8C8478;
+            --metal: #B5AFA2;
+            --metal-strong: #8C8478;
             --gold: #A88446;
             --shadow-md: 0 2px 4px rgba(0,0,0,.5), 0 16px 32px rgba(0,0,0,.55);
         }
@@ -123,7 +125,7 @@
     <h2>Séries</h2>
 
     <div id="content">
-        <p>Chargement...</p>
+        <p>Chargement…</p>
     </div>
 
     <a class="btn back" href="accueil.html">Retour à l'accueil</a>
@@ -202,7 +204,7 @@
             if (!session) {
                 content.innerHTML = `
                     <div class="state-card card">
-                        <p>Connecte-toi ou crée un compte pour accéder à cette page.</p>
+                        <p>Connectez-vous ou créez un compte pour accéder à cette page.</p>
                         <div class="btn-row">
                             <a class="btn-primary" href="page_de_connexion.html">Se connecter</a>
                             <a class="btn" href="page_inscription.html">Créer un compte</a>
@@ -223,8 +225,8 @@
                 if (!profile || !profile.valide) {
                     content.innerHTML = `
                         <div class="state-card card">
-                            <p>Ton compte est en attente de validation par les Studios A&amp;M.</p>
-                            <p class="small-muted">Cette page sera accessible une fois ton compte validé.</p>
+                            <p>Votre compte est en attente de validation par les Studios A&amp;M.</p>
+                            <p class="small-muted">Cette page sera accessible une fois votre compte validé.</p>
                         </div>
                     `;
                     return;

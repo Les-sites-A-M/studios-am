@@ -152,7 +152,7 @@
         btn.id = "amCallBtn";
         btn.className = "btn btn-primary";
         btn.type = "button";
-        btn.textContent = "📞 Appeler les Studios";
+        btn.textContent = "Appeler les Studios";
         document.body.appendChild(btn);
 
         var overlay = document.createElement("div");
@@ -504,7 +504,7 @@
                 content: "[Message du standard téléphonique] " + text
             });
 
-            statusEl.textContent = error ? ("Erreur : " + error.message) : "Message envoyé, merci !";
+            statusEl.textContent = error ? ("Erreur : " + error.message) : "Message envoyé, merci.";
             if (!error) document.getElementById("amVoicemailText").value = "";
         });
     }
