@@ -211,6 +211,61 @@
             doc.save(`billet-${safeTitle}.pdf`);
         }
 
+        function icsEscape(str) {
+            return String(str ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+        }
+
+        function toIcsDate(isoDate) {
+            return isoDate.replace(/-/g, "");
+        }
+
+        function nextDay(isoDate) {
+            const d = new Date(isoDate + "T00:00:00Z");
+            d.setUTCDate(d.getUTCDate() + 1);
+            return d.toISOString().slice(0, 10).replace(/-/g, "");
+        }
+
+        function addToAgenda(r, lieuPrive) {
+            if (!r.articles || !r.articles.date_representation) return;
+
+            const title = r.articles.title || "Événement";
+            const lieu = lieuPrive || r.articles.lieu || "";
+            const dtstart = toIcsDate(r.articles.date_representation);
+            const dtend = nextDay(r.articles.date_representation);
+            const now = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+            const description = r.unlimited
+                ? "Billet illimité - Les studios A&M. Heure précise à confirmer sur le site."
+                : "Réservation - Les studios A&M. Heure précise à confirmer sur le site.";
+
+            const ics = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Les studios A&M//Reservation//FR",
+                "BEGIN:VEVENT",
+                `UID:${r.id}@studios-am.vercel.app`,
+                `DTSTAMP:${now}`,
+                `DTSTART;VALUE=DATE:${dtstart}`,
+                `DTEND;VALUE=DATE:${dtend}`,
+                `SUMMARY:${icsEscape(title)}`,
+                lieu ? `LOCATION:${icsEscape(lieu)}` : null,
+                `DESCRIPTION:${icsEscape(description)}`,
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].filter(Boolean).join("\r\n");
+
+            const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const safeTitle = title.toLowerCase().replace(/[^a-z0-9]+/gi, "-");
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `agenda-${safeTitle}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
         (async () => {
             const { data: { session } } = await sb.auth.getSession();
 
@@ -282,6 +337,7 @@
                     <div class="res-actions">
                         <span class="badge ${badge.cls}"><span class="dot"></span>${badge.label}</span>
                         <button type="button" class="btn" data-pdf-btn="${r.id}">Billet PDF</button>
+                        ${r.articles && r.articles.date_representation ? `<button type="button" class="btn" data-ics-btn="${r.id}">Ajouter à l'agenda</button>` : ""}
                     </div>
                 </div>
             `;
@@ -291,6 +347,13 @@
                 btn.addEventListener("click", () => {
                     const r = data.find(item => item.id === btn.dataset.pdfBtn);
                     if (r) generateTicketPdf(r, clientName, lieuPriveMap[r.article_id]);
+                });
+            });
+
+            resListEl.querySelectorAll("[data-ics-btn]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const r = data.find(item => item.id === btn.dataset.icsBtn);
+                    if (r) addToAgenda(r, lieuPriveMap[r.article_id]);
                 });
             });
         })();
